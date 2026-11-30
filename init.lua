@@ -179,7 +179,33 @@ require('mini.icons').setup()
 MiniIcons.mock_nvim_web_devicons()
 require('mini.surround').setup()
 require('mini.ai').setup { n_lines = 100 }
-require('mini.statusline').setup()
+-- default layout, plus logged day / week / month totals in klog files
+require('mini.statusline').setup {
+  content = {
+    active = function()
+      local mode, mode_hl = MiniStatusline.section_mode { trunc_width = 120 }
+      local git = MiniStatusline.section_git { trunc_width = 40 }
+      local diff = MiniStatusline.section_diff { trunc_width = 75 }
+      local diagnostics = MiniStatusline.section_diagnostics { trunc_width = 75 }
+      local lsp = MiniStatusline.section_lsp { trunc_width = 75 }
+      local filename = MiniStatusline.section_filename { trunc_width = 140 }
+      local fileinfo = MiniStatusline.section_fileinfo { trunc_width = 120 }
+      local location = MiniStatusline.section_location { trunc_width = 75 }
+      local search = MiniStatusline.section_searchcount { trunc_width = 75 }
+      local klog = vim.bo.filetype == 'klog' and require('klog').status() or ''
+      return MiniStatusline.combine_groups {
+        { hl = mode_hl, strings = { mode } },
+        { hl = 'MiniStatuslineDevinfo', strings = { git, diff, diagnostics, lsp } },
+        '%<',
+        { hl = 'MiniStatuslineFilename', strings = { filename } },
+        '%=',
+        { hl = 'MiniStatuslineDevinfo', strings = { klog } },
+        { hl = 'MiniStatuslineFileinfo', strings = { fileinfo } },
+        { hl = mode_hl, strings = { search, location } },
+      }
+    end,
+  },
+}
 require('mini.pairs').setup()
 local toggle_preview = require('telescope.actions.layout').toggle_preview
 require('telescope').setup {
