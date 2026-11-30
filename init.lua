@@ -151,7 +151,7 @@ vim.pack.add {
   'https://github.com/nvim-mini/mini.icons',
   'https://github.com/nvim-mini/mini.surround',
   'https://github.com/nvim-mini/mini.ai',
-  'https://github.com/nvim-mini/mini.statusline',
+  'https://github.com/nvim-lualine/lualine.nvim',
   'https://github.com/nvim-mini/mini.pairs',
   'https://github.com/chomosuke/typst-preview.nvim',
   'https://github.com/stevearc/oil.nvim',
@@ -179,32 +179,37 @@ require('mini.icons').setup()
 MiniIcons.mock_nvim_web_devicons()
 require('mini.surround').setup()
 require('mini.ai').setup { n_lines = 100 }
--- default layout, plus logged day / week / month totals in klog files
-require('mini.statusline').setup {
-  content = {
-    active = function()
-      local mode, mode_hl = MiniStatusline.section_mode { trunc_width = 120 }
-      local git = MiniStatusline.section_git { trunc_width = 40 }
-      local diff = MiniStatusline.section_diff { trunc_width = 75 }
-      local diagnostics = MiniStatusline.section_diagnostics { trunc_width = 75 }
-      local lsp = MiniStatusline.section_lsp { trunc_width = 75 }
-      local filename = MiniStatusline.section_filename { trunc_width = 140 }
-      local fileinfo = MiniStatusline.section_fileinfo { trunc_width = 120 }
-      local location = MiniStatusline.section_location { trunc_width = 75 }
-      local search = MiniStatusline.section_searchcount { trunc_width = 75 }
-      local klog = vim.bo.filetype == 'klog' and require('klog').status() or ''
-      return MiniStatusline.combine_groups {
-        { hl = mode_hl, strings = { mode } },
-        { hl = 'MiniStatuslineDevinfo', strings = { git, diff, diagnostics, lsp } },
-        '%<',
-        { hl = 'MiniStatuslineFilename', strings = { filename } },
-        '%=',
-        { hl = 'MiniStatuslineDevinfo', strings = { klog } },
-        { hl = 'MiniStatuslineFileinfo', strings = { fileinfo } },
-        { hl = mode_hl, strings = { search, location } },
-      }
-    end,
+-- statusline; extensions restyle it in oil, mason, quickfix and man buffers
+-- octo buffers (octo://owner/repo/pull/12) show as "owner/repo PR #12"
+local function octo_name(name)
+  if vim.bo.filetype ~= 'octo' then return name end
+  local repo, kind, nr = vim.api.nvim_buf_get_name(0):match 'octo://(.-)/(%a+)/(%d+)'
+  return repo and ('%s %s #%s'):format(repo, kind == 'pull' and 'PR' or kind, nr) or name
+end
+require('lualine').setup {
+  options = { theme = 'tokyonight' },
+  sections = {
+    lualine_b = {
+      'branch',
+      -- reuse gitsigns' hunk counts instead of a separate git diff
+      {
+        'diff',
+        source = function()
+          local g = vim.b.gitsigns_status_dict
+          if g then return { added = g.added, modified = g.changed, removed = g.removed } end
+        end,
+      },
+      'diagnostics',
+    },
+    lualine_c = { { 'filename', path = 1, fmt = octo_name } },
+    lualine_x = {
+      -- logged day / week / month totals in klog files
+      { function() return require('klog').status() end, cond = function() return vim.bo.filetype == 'klog' end },
+      'lsp_status',
+      'filetype',
+    },
   },
+  extensions = { 'oil', 'mason', 'quickfix', 'man' },
 }
 require('mini.pairs').setup()
 local toggle_preview = require('telescope.actions.layout').toggle_preview
