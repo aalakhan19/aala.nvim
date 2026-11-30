@@ -312,6 +312,9 @@ vim.keymap.set('n', 'gO', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'D
 require('octo').setup { picker = 'telescope', use_local_fs = true }
 vim.keymap.set('n', '<leader>o', '<cmd>Octo actions<CR>', { desc = 'Octo actions' })
 
+-- klog time tracking files (no treesitter parser; see ftplugin/klog.lua and syntax/klog.vim)
+vim.filetype.add { extension = { klg = 'klog' } }
+
 -- Treesitter (main branch: highlighting/indent/fold are opt-in per filetype)
 require('nvim-treesitter').install { 'c', 'lua', 'vimdoc', 'c_sharp', 'templ', 'rust', 'html', 'java' }
 
