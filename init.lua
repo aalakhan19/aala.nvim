@@ -293,6 +293,9 @@ require('typst-preview').setup {
   end,
 }
 
+vim.cmd.packadd 'nvim.undotree'
+vim.keymap.set('n', '<leader>u', '<cmd>Undotree<CR>', { desc = 'Toggle undotree' })
+
 require('oil').setup { default_file_explorer = true }
 vim.keymap.set('n', '-', ':Oil<CR>', { desc = 'Open parent directory (Oil)' })
 
