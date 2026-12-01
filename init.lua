@@ -208,6 +208,8 @@ require('lualine').setup {
       'lsp_status',
       'filetype',
     },
+    lualine_y = {},
+    lualine_z = {},
   },
   extensions = { 'oil', 'mason', 'quickfix', 'man' },
 }
@@ -420,8 +422,14 @@ require('blink.cmp').setup {
   keymap = { preset = 'enter' },
   completion = {
     documentation = { auto_show = true },
+    -- room for issue/PR titles in the klog_refs source
+    menu = { draw = { components = { label = { width = { fill = true, max = 90 } } } } },
   },
   signature = { enabled = true },
+  sources = {
+    per_filetype = { klog = { 'klog_refs', 'buffer' } },
+    providers = { klog_refs = { name = 'Refs', module = 'klog_refs_blink' } },
+  },
 }
 
 -- Godot integration

@@ -22,3 +22,5 @@ end
 
 vim.keymap.set('n', '<localleader>w', open_current_week, { buffer = true, desc = 'klog: show current week' })
 vim.schedule(open_current_week)
+
+require("klog_refs").attach()
