@@ -8,6 +8,11 @@ M.repos = {
   'Koelner-Abrechnungsdienst/KAD-Portal',
 }
 M.max_age = 60 * 60 -- seconds before the cache is refreshed on opening a klog file
+M.file = 'aala-times.klg' -- the only klog file that gets reference completion
+
+function M.enabled(buf)
+  return vim.fs.basename(vim.api.nvim_buf_get_name(buf or 0)) == M.file
+end
 
 local cache_file = vim.fn.stdpath 'cache' .. '/klog-refs.json'
 local items = nil
@@ -64,6 +69,7 @@ end
 M.items = load
 
 function M.attach()
+  if not M.enabled() then return end
   vim.api.nvim_buf_create_user_command(0, 'KlogRefsRefresh', function() M.refresh(true) end, {})
   if stale() then M.refresh() end
 end

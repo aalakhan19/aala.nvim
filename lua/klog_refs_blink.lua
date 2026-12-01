@@ -13,7 +13,7 @@ end
 
 function Source.new() return setmetatable({}, { __index = Source }) end
 
-function Source:enabled() return vim.bo.filetype == 'klog' end
+function Source:enabled() return require('klog_refs').enabled() end
 
 function Source:get_trigger_characters() return { '#' } end
 
