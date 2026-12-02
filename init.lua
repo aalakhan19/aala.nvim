@@ -331,7 +331,14 @@ end
 vim.keymap.set('n', '<leader>ff', find_files, { desc = 'Find files (PR files in Octo review)' })
 vim.keymap.set('n', '<leader>fp', '<cmd>Telescope builtin<CR>', { desc = 'Find telescope pickers' })
 vim.keymap.set('n', '<leader>fg','<cmd>Telescope live_grep<CR>', { desc = 'Live grep' })
-vim.keymap.set('n', '<leader>fb', '<cmd>Telescope buffers<CR>', { desc = 'Find buffers' })
+vim.keymap.set('n', '<leader>fG', function()
+  local args = { '--no-ignore', '--hidden' }
+  for _, d in ipairs(skip_dirs) do
+    vim.list_extend(args, { '--glob', '!**/' .. d .. '/**', '--glob', '!**/' .. d })
+  end
+  require('telescope.builtin').live_grep { additional_args = args }
+end, { desc = 'Live grep (incl. git-ignored + hidden)' })
+vim.keymap.set('n', '<leader>fb','<cmd>Telescope buffers<CR>', { desc = 'Find buffers' })
 vim.keymap.set('n', '<leader>fd', '<cmd>Telescope diagnostics<CR>', { desc = 'Find diagnostics' })
 vim.keymap.set('n', '<leader>fD', '<cmd>Telescope lsp_definitions<CR>', { desc = 'Find LSP definitions' })
 vim.keymap.set('n', '<leader>fr', '<cmd>Telescope lsp_references<CR>', { desc = 'Find LSP references' })
@@ -341,6 +348,16 @@ vim.keymap.set('n', 'gd', '<cmd>Telescope lsp_definitions<CR>', { desc = 'Goto d
 vim.keymap.set('n', 'grr', '<cmd>Telescope lsp_references<CR>', { desc = 'References' })
 vim.keymap.set('n', 'gri', '<cmd>Telescope lsp_implementations<CR>', { desc = 'Implementations' })
 vim.keymap.set('n', 'grt', '<cmd>Telescope lsp_type_definitions<CR>', { desc = 'Type definitions' })
+-- dirs that are never worth searching, even when including git-ignored files
+local skip_dirs = { '.git', 'node_modules', 'build', 'target', 'dist', '.gradle', '.idea', '.venv', '__pycache__' }
+vim.keymap.set('n', '<leader>fF', function()
+  local patterns = {}
+  for _, d in ipairs(skip_dirs) do
+    local esc = d:gsub('%.', '%%.')
+    vim.list_extend(patterns, { '^' .. esc .. '/', '/' .. esc .. '/', '^' .. esc .. '$', '/' .. esc .. '$' })
+  end
+  require('telescope.builtin').find_files { no_ignore = true, hidden = true, file_ignore_patterns = patterns }
+end, { desc = 'Find files (incl. git-ignored)' })
 vim.keymap.set('n', 'gO', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
 
 -- GitHub PR review (uses gh auth)
