@@ -169,6 +169,7 @@ vim.pack.add {
   'https://github.com/nvim-telescope/telescope-fzf-native.nvim',
   'https://github.com/folke/which-key.nvim',
   'https://github.com/pwntester/octo.nvim',
+  'https://github.com/folke/sidekick.nvim',
 }
 
 vim.cmd 'colorscheme tokyonight-night'
@@ -214,6 +215,18 @@ require('lualine').setup {
   extensions = { 'oil', 'mason', 'quickfix', 'man' },
 }
 require('mini.pairs').setup()
+-- classic renderer in nvim terminals: the fullscreen (alt-screen) one leaves no scrollback to move through
+vim.env.CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN = '1'
+-- sidekick has built-in tools for claude and pi
+require('sidekick').setup()
+vim.keymap.set({ 'n', 't' }, '<C-.>', function() require('sidekick.cli').toggle() end, { desc = 'Sidekick: toggle CLI' })
+vim.keymap.set('n', '<leader>as', function() require('sidekick.cli').select() end, { desc = 'Sidekick: select CLI' })
+vim.keymap.set('n', '<leader>ac', function() require('sidekick.cli').toggle { name = 'claude' } end, { desc = 'Sidekick: claude' })
+vim.keymap.set('n', '<leader>ai', function() require('sidekick.cli').toggle { name = 'pi' } end, { desc = 'Sidekick: pi' })
+vim.keymap.set({ 'n', 'x' }, '<leader>at', function() require('sidekick.cli').send { msg = '{this}' } end, { desc = 'Sidekick: send this' })
+vim.keymap.set('n', '<leader>af', function() require('sidekick.cli').send { msg = '{file}' } end, { desc = 'Sidekick: send file' })
+vim.keymap.set('x', '<leader>av', function() require('sidekick.cli').send { msg = '{selection}' } end, { desc = 'Sidekick: send selection' })
+vim.keymap.set({ 'n', 'x' }, '<leader>ap', function() require('sidekick.cli').prompt() end, { desc = 'Sidekick: pick prompt' })
 local toggle_preview = require('telescope.actions.layout').toggle_preview
 require('telescope').setup {
   defaults = {
@@ -284,6 +297,7 @@ require('which-key').add {
 
 require('typst-preview').setup {
   dependencies_bin = { ['tinymist'] = 'tinymist' },
+  { '<leader>a', group = 'AI' },
   open_cmd = 'open -a Firefox %s',
   -- always preview the whole thesis, even when started from a chapter file
   get_main_file = function(path)
