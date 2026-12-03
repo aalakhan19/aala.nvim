@@ -290,6 +290,7 @@ telescope_conf.file_sorter = function(opts)
 end
 require('which-key').setup()
 require('which-key').add {
+  { '<leader>a', group = 'AI' },
   { '<leader>f', group = 'Find' },
   { '<leader>h', group = 'Git hunks' },
   { '<leader>t', group = 'Toggle' },
@@ -297,7 +298,6 @@ require('which-key').add {
 
 require('typst-preview').setup {
   dependencies_bin = { ['tinymist'] = 'tinymist' },
-  { '<leader>a', group = 'AI' },
   open_cmd = 'open -a Firefox %s',
   -- always preview the whole thesis, even when started from a chapter file
   get_main_file = function(path)
@@ -343,6 +343,16 @@ local function find_files()
   }):find()
 end
 vim.keymap.set('n', '<leader>ff', find_files, { desc = 'Find files (PR files in Octo review)' })
+-- dirs that are never worth searching, even when including git-ignored files
+local skip_dirs = { '.git', 'node_modules', 'build', 'target', 'dist', '.gradle', '.idea', '.venv', '__pycache__' }
+vim.keymap.set('n', '<leader>fF', function()
+  local patterns = {}
+  for _, d in ipairs(skip_dirs) do
+    local esc = d:gsub('%.', '%%.')
+    vim.list_extend(patterns, { '^' .. esc .. '/', '/' .. esc .. '/', '^' .. esc .. '$', '/' .. esc .. '$' })
+  end
+  require('telescope.builtin').find_files { no_ignore = true, hidden = true, file_ignore_patterns = patterns }
+end, { desc = 'Find files (incl. git-ignored)' })
 vim.keymap.set('n', '<leader>fp', '<cmd>Telescope builtin<CR>', { desc = 'Find telescope pickers' })
 vim.keymap.set('n', '<leader>fg','<cmd>Telescope live_grep<CR>', { desc = 'Live grep' })
 vim.keymap.set('n', '<leader>fG', function()
@@ -362,16 +372,6 @@ vim.keymap.set('n', 'gd', '<cmd>Telescope lsp_definitions<CR>', { desc = 'Goto d
 vim.keymap.set('n', 'grr', '<cmd>Telescope lsp_references<CR>', { desc = 'References' })
 vim.keymap.set('n', 'gri', '<cmd>Telescope lsp_implementations<CR>', { desc = 'Implementations' })
 vim.keymap.set('n', 'grt', '<cmd>Telescope lsp_type_definitions<CR>', { desc = 'Type definitions' })
--- dirs that are never worth searching, even when including git-ignored files
-local skip_dirs = { '.git', 'node_modules', 'build', 'target', 'dist', '.gradle', '.idea', '.venv', '__pycache__' }
-vim.keymap.set('n', '<leader>fF', function()
-  local patterns = {}
-  for _, d in ipairs(skip_dirs) do
-    local esc = d:gsub('%.', '%%.')
-    vim.list_extend(patterns, { '^' .. esc .. '/', '/' .. esc .. '/', '^' .. esc .. '$', '/' .. esc .. '$' })
-  end
-  require('telescope.builtin').find_files { no_ignore = true, hidden = true, file_ignore_patterns = patterns }
-end, { desc = 'Find files (incl. git-ignored)' })
 vim.keymap.set('n', 'gO', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
 
 -- GitHub PR review (uses gh auth)
