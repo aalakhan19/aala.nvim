@@ -400,6 +400,7 @@ vim.lsp.config('*', { capabilities = require('blink.cmp').get_lsp_capabilities()
 -- remember which main file includes each file, so chapters get the bibliography
 vim.lsp.config('tinymist', { settings = { projectResolution = 'lockDatabase', formatterMode = 'typstyle' } })
 -- auto-pin main.typ so chapter files compile in the context of the whole thesis
+local hover_scratch
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(args)
     local client = vim.lsp.get_client_by_id(args.data.client_id)
@@ -408,6 +409,39 @@ vim.api.nvim_create_autocmd('LspAttach', {
     if main then
       client:exec_cmd { title = 'pin', command = 'tinymist.pinMain', arguments = { main } }
     end
+    if args.buf == hover_scratch then return end
+    -- K: tinymist has no hover for `@key:etal` (our show rule) or citations in comments,
+    -- so hover a bare `@key` in a hidden scratch buffer instead (resolved against the pinned main.typ)
+    local function show(result)
+      local lines = result and result.contents and vim.lsp.util.convert_input_to_markdown_lines(result.contents) or {}
+      if #lines == 0 then return false end
+      vim.lsp.util.open_floating_preview(lines, 'markdown', { border = 'rounded' })
+      return true
+    end
+    vim.keymap.set('n', 'K', function()
+      local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
+      client:request('textDocument/hover', params, function(_, result)
+        if show(result) then return end
+        local key = vim.fn.expand('<cWORD>'):match '@([%w_%-%.]+)'
+        if not key or not main then return vim.notify 'No information available' end
+        if not (hover_scratch and vim.api.nvim_buf_is_valid(hover_scratch)) then
+          hover_scratch = vim.api.nvim_create_buf(false, true)
+          vim.api.nvim_buf_set_name(hover_scratch, vim.fs.dirname(main) .. '/.hover-scratch.typ')
+        end
+        vim.api.nvim_buf_set_lines(hover_scratch, 0, -1, false, { '@' .. key })
+        vim.lsp.buf_attach_client(hover_scratch, client.id)
+        local scratch_params = { textDocument = { uri = vim.uri_from_bufnr(hover_scratch) }, position = { line = 0, character = 1 } }
+        -- tinymist needs a moment after the scratch buffer is first opened
+        local function try(attempts)
+          client:request('textDocument/hover', scratch_params, function(_, res)
+            if show(res) then return end
+            if attempts > 1 then return vim.defer_fn(function() try(attempts - 1) end, 200) end
+            vim.notify 'No information available'
+          end, hover_scratch)
+        end
+        try(10)
+      end, args.buf)
+    end, { buffer = args.buf, desc = 'Hover (citation fallback)' })
   end,
 })
 -- grammar/spell check (LanguageTool) for the thesis text
