@@ -5,10 +5,6 @@
       "src": "https://github.com/saghen/blink.cmp",
       "version": "1.0.0 - 2.0.0"
     },
-    "claudecode.nvim": {
-      "rev": "8bcc7bb816750405b624b4a4e05f9ef367715d1e",
-      "src": "https://github.com/coder/claudecode.nvim"
-    },
     "gitsigns.nvim": {
       "rev": "166c03131e6a3528f692dd89f37668d991f17baa",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
@@ -16,10 +12,6 @@
     "guess-indent.nvim": {
       "rev": "84a4987ff36798c2fc1169cbaff67960aed9776f",
       "src": "https://github.com/nmac427/guess-indent.nvim"
-    },
-    "kotlin.nvim": {
-      "rev": "1082a1570138fd97f0ad3f28f0f9e830b1989c9e",
-      "src": "https://github.com/AlexandrosAlexiou/kotlin.nvim"
     },
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
@@ -32,10 +24,6 @@
     "mini.ai": {
       "rev": "813d10a43d5d4eda4816e6a27eb6bf6250f75ea8",
       "src": "https://github.com/nvim-mini/mini.ai"
-    },
-    "mini.diff": {
-      "rev": "92385df93f81a0934e50c03615865041bc074b28",
-      "src": "https://github.com/nvim-mini/mini.diff"
     },
     "mini.icons": {
       "rev": "5d58117d176c133f4cb5585ec8cb3450881c89a0",
@@ -93,10 +81,6 @@
     "typst-preview.nvim": {
       "rev": "b231e0e318378782b210ab57aaf7d81d3b0eea12",
       "src": "https://github.com/chomosuke/typst-preview.nvim"
-    },
-    "vague.nvim": {
-      "rev": "73f8aaa866bf3d14dd0b0ab9e48c11794c1cb7ab",
-      "src": "https://github.com/vague-theme/vague.nvim"
     },
     "which-key.nvim": {
       "rev": "3aab2147e74890957785941f0c1ad87d0a44c15a",
